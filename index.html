@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lösungen zu den Arbeitsblättern</title>
+<title>Lösungen vergleichen</title>
 <meta name="robots" content="noindex">
 <style>
   :root { --bg:#f6f7fb; --karte:#fff; --text:#1c2333; --leise:#667085; --akzent:#1f4fd1; --rand:#dde2ee; --fehler:#b42318; }
@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
   main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem 2rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 1.5rem; }
   p.unter { color: var(--leise); margin: 0 0 2rem; line-height: 1.5; }
   form { display:flex; gap:.6rem; }
   input { flex:1; font-size:1.5rem; letter-spacing:.12em; text-transform:uppercase; text-align:center;
@@ -33,16 +33,13 @@
 </head>
 <body>
 <main>
-  <h1>Lösungen</h1>
-  <p class="unter">Gib den Code ein, der unten auf deinem Arbeitsblatt steht.<br>Erst selbst rechnen, dann vergleichen. 🙂</p>
+  <h1>Lösungen vergleichen</h1>
   <form id="f" autocomplete="off">
     <input id="code" placeholder="06-TJ" maxlength="8" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="Blatt-Code">
     <button>Zeigen</button>
   </form>
-  <div class="hinweis">Der Code besteht aus der Klassenstufe und zwei Buchstaben, z.&nbsp;B. <b>06-TJ</b>.</div>
   <div id="ergebnis" aria-live="polite"></div>
 </main>
-<footer>Nachhilfe-Arbeitsblätter</footer>
 <script>
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 let titel = null;
@@ -62,10 +59,10 @@ const feld = document.getElementById('code');
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]); }
 async function zeigen(roh, imVerlauf) {
   const code = normalisieren(roh);
-  if (!code) { erg.innerHTML = '<p class="fehler">Das sieht nicht wie ein Code aus – zwei Ziffern und zwei Buchstaben, z.&nbsp;B. 06-TJ.</p>'; return; }
+  if (!code) { erg.innerHTML = '<p class="fehler">Code nicht erkannt.</p>'; return; }
   feld.value = code;
   const t = (await ladeTitel())[code];
-  if (!t) { erg.innerHTML = `<p class="fehler">Zum Code <b>${esc(code)}</b> gibt es (noch) keine Lösungen. Tippfehler?</p>`; return; }
+  if (!t) { erg.innerHTML = `<p class="fehler">Zum Code <b>${esc(code)}</b> gibt es keine Lösungen.</p>`; return; }
   const pdf = 'l/' + code + '.pdf';
   const klasse = t.klasse ? `Klasse ${t.klasse} · ` : '';
   erg.innerHTML = `<div class="karte"><h2>${esc(t.titel || code)}</h2>
