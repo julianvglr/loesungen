@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lösungen zu den Arbeitsblättern</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f6f7fb; --karte:#fff; --text:#1c2333; --leise:#667085; --akzent:#1f4fd1; --rand:#dde2ee; --fehler:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1420; --karte:#171e2e; --text:#e6e9f2; --leise:#98a2b3; --akzent:#7aa2ff; --rand:#2a3550; --fehler:#ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem 2rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
+  p.unter { color: var(--leise); margin: 0 0 2rem; line-height: 1.5; }
+  form { display:flex; gap:.6rem; }
+  input { flex:1; font-size:1.5rem; letter-spacing:.12em; text-transform:uppercase; text-align:center;
+          padding:.7rem .8rem; border:2px solid var(--rand); border-radius:.8rem; background:var(--karte); color:var(--text); min-width:0; }
+  input:focus { outline:none; border-color:var(--akzent); }
+  button { font-size:1.05rem; font-weight:600; padding:0 1.3rem; border:0; border-radius:.8rem; background:var(--akzent); color:#fff; cursor:pointer; }
+  .hinweis { color:var(--leise); font-size:.9rem; margin-top:.7rem; }
+  #ergebnis { margin-top: 2rem; }
+  .karte { background:var(--karte); border:1px solid var(--rand); border-radius:1rem; padding:1.1rem 1.2rem; }
+  .karte h2 { font-size:1.15rem; margin:0 0 .3rem; }
+  .karte .meta { color:var(--leise); font-size:.9rem; margin-bottom:1rem; }
+  .karte a.knopf { display:inline-block; text-decoration:none; background:var(--akzent); color:#fff; padding:.65rem 1.1rem; border-radius:.7rem; font-weight:600; }
+  .fehler { color:var(--fehler); }
+  iframe { width:100%; height:75vh; border:1px solid var(--rand); border-radius:.8rem; margin-top:1rem; background:#fff; }
+  footer { color:var(--leise); font-size:.8rem; text-align:center; padding: 2rem 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lösungen</h1>
+  <p class="unter">Gib den Code ein, der unten auf deinem Arbeitsblatt steht.<br>Erst selbst rechnen, dann vergleichen. 🙂</p>
+  <form id="f" autocomplete="off">
+    <input id="code" placeholder="06-TJ" maxlength="8" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="Blatt-Code">
+    <button>Zeigen</button>
+  </form>
+  <div class="hinweis">Der Code besteht aus der Klassenstufe und zwei Buchstaben, z.&nbsp;B. <b>06-TJ</b>.</div>
+  <div id="ergebnis" aria-live="polite"></div>
+</main>
+<footer>Nachhilfe-Arbeitsblätter</footer>
+<script>
+const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+let titel = null;
+async function ladeTitel() {
+  if (titel) return titel;
+  try { titel = await (await fetch('l/titel.json', { cache: 'no-cache' })).json(); } catch { titel = {}; }
+  return titel;
+}
+// „6tj“, „06 tj“, „06-TJ“ → „06-TJ“. 0 und O, 1 und I gibt es im Code nicht.
+function normalisieren(s) {
+  s = s.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const m = s.match(/^(\d{1,2})([A-Z]{2})$/);
+  return m ? m[1].padStart(2, '0') + '-' + m[2] : null;
+}
+const erg = document.getElementById('ergebnis');
+const feld = document.getElementById('code');
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]); }
+async function zeigen(roh, imVerlauf) {
+  const code = normalisieren(roh);
+  if (!code) { erg.innerHTML = '<p class="fehler">Das sieht nicht wie ein Code aus – zwei Ziffern und zwei Buchstaben, z.&nbsp;B. 06-TJ.</p>'; return; }
+  feld.value = code;
+  const t = (await ladeTitel())[code];
+  if (!t) { erg.innerHTML = `<p class="fehler">Zum Code <b>${esc(code)}</b> gibt es (noch) keine Lösungen. Tippfehler?</p>`; return; }
+  const pdf = 'l/' + code + '.pdf';
+  const klasse = t.klasse ? `Klasse ${t.klasse} · ` : '';
+  erg.innerHTML = `<div class="karte"><h2>${esc(t.titel || code)}</h2>
+    <div class="meta">${klasse}Code ${esc(code)}</div>
+    <a class="knopf" href="${pdf}" target="_blank" rel="noopener">Lösungen öffnen (PDF)</a>
+    ${matchMedia('(min-width: 700px)').matches ? `<iframe src="${pdf}" title="Lösungen"></iframe>` : ''}</div>`;
+  if (!imVerlauf) history.replaceState(null, '', '#' + code);
+}
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); zeigen(feld.value); });
+// Direktlink: …/#06-TJ
+if (location.hash.length > 1) zeigen(decodeURIComponent(location.hash.slice(1)), true);
+else feld.focus();
+</script>
+</body>
+</html>
